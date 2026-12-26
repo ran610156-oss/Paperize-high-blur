@@ -30,7 +30,7 @@ import com.anthonyla.paperize.domain.model.WallpaperEffects
 import kotlin.math.hypot
 
 private const val TAG = "WallpaperBitmap"
-const val MAX_BLUR_RADIUS = 100.0f
+const val MAX_BLUR_RADIUS = 200.0f
 
 private const val BACKDROP_MAX_SIZE = 32
 private const val BACKDROP_BLUR_PERCENT = 100
