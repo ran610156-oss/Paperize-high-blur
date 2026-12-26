@@ -32,8 +32,8 @@ import kotlin.math.hypot
 private const val TAG = "WallpaperBitmap"
 const val MAX_BLUR_RADIUS = 25.0f
 
-private const val BACKDROP_MAX_SIZE = 64
-private const val BACKDROP_BLUR_PERCENT = 25
+private const val BACKDROP_MAX_SIZE = 32
+private const val BACKDROP_BLUR_PERCENT = 100
 
 private const val VIGNETTE_DIVISOR = 150f
 private const val VIGNETTE_MIN_RADIUS = 1f
