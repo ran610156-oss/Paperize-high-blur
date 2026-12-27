@@ -35,8 +35,8 @@ const val MAX_BLUR_RADIUS = 200.0f
 private const val BACKDROP_MAX_SIZE = 32
 private const val BACKDROP_BLUR_PERCENT = 100
 
-private const val HIGHLIGHT_DARK_WASH_STRENGTH = 0.75f
-private const val HIGHLIGHT_WASH_SATURATION = 1.25f
+private const val BLUR_SATURATION_STRENGTH = 0.75f
+private const val BLUR_MAX_SATURATION = 1.25f
 
 private const val VIGNETTE_DIVISOR = 150f
 private const val VIGNETTE_MIN_RADIUS = 1f
@@ -167,23 +167,9 @@ fun adaptiveBrightnessAdjustment(context: Context, source: Bitmap) {
     adjustBitmapBrightness(source, getAdaptiveBrightnessMultiplier(context, brightness))
 }
 
-private fun createHighlightDarkWashMatrix(strength: Float = HIGHLIGHT_DARK_WASH_STRENGTH): ColorMatrix {
-    val s = strength.coerceIn(0f, 1f)
-    val offset = -70f * s
-    val scale = 1f - (0.22f * s)
-    return ColorMatrix(
-        floatArrayOf(
-            scale, 0f, 0f, 0f, offset,
-            0f, scale, 0f, 0f, offset,
-            0f, 0f, scale, 0f, offset * 0.85f,
-            0f, 0f, 0f, 1f, 0f
-        )
-    )
-}
-
-private fun createHighlightSaturationMatrix(
-    strength: Float = HIGHLIGHT_DARK_WASH_STRENGTH,
-    maxSaturation: Float = HIGHLIGHT_WASH_SATURATION
+private fun createBlurSaturationMatrix(
+    strength: Float = BLUR_SATURATION_STRENGTH,
+    maxSaturation: Float = BLUR_MAX_SATURATION
 ): ColorMatrix {
     val s = strength.coerceIn(0f, 1f)
     val saturation = 1f + ((maxSaturation - 1f) * s)
@@ -231,8 +217,7 @@ private fun processBitmapGpu(source: Bitmap, effects: WallpaperEffects): Bitmap 
             if (effects.activeBlur > 0) {
                 val radius = (effects.activeBlur / 100f) * MAX_BLUR_RADIUS
                 add(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
-                add(RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(createHighlightDarkWashMatrix())))
-                add(RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(createHighlightSaturationMatrix())))
+                add(RenderEffect.createColorFilterEffect(ColorMatrixColorFilter(createBlurSaturationMatrix())))
             }
             if (effects.activeGrayscale > 0) {
                 val matrix = ColorMatrix().apply { setSaturation(1 - effects.activeGrayscale / 100f) }
@@ -283,8 +268,7 @@ private fun processBitmapCpu(source: Bitmap, effects: WallpaperEffects): Bitmap 
             colorMatrix.postConcat(ColorMatrix().apply { setScale(factor, factor, factor, 1f) })
         }
         if (effects.activeBlur > 0) {
-            colorMatrix.postConcat(createHighlightDarkWashMatrix())
-            colorMatrix.postConcat(createHighlightSaturationMatrix())
+            colorMatrix.postConcat(createBlurSaturationMatrix())
         }
         val paint = Paint().apply {
             colorFilter = ColorMatrixColorFilter(colorMatrix)
